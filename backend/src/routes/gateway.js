@@ -73,8 +73,10 @@ router.post('/register', authenticateToken, (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(id, req.user.id, businessName, webhookUrl || null, apiKey, walletAddress);
 
-    // Elevate user role to merchant
-    db.prepare("UPDATE users SET role = 'merchant', updated_at = strftime('%s','now') WHERE id = ?").run(req.user.id);
+    // Elevate user role to merchant only if not already admin
+    if (req.user.role === 'user') {
+      db.prepare("UPDATE users SET role = 'merchant', updated_at = strftime('%s','now') WHERE id = ?").run(req.user.id);
+    }
 
     res.status(201).json({ merchant: { id, businessName, apiKey, walletAddress } });
   } catch (err) {

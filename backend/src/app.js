@@ -59,12 +59,16 @@ app.use('/api/admin',      adminRoutes);
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'CryptoCoin Backend' }));
 
 // ── Serve frontend static files if present ────────────────────────────────────
-const frontendDist = path.join(__dirname, '../../frontend/dist');
 const fs = require('fs');
-if (fs.existsSync(frontendDist)) {
-  app.use(express.static(frontendDist));
+const frontendPublic = path.join(__dirname, '../public');
+const frontendDist = path.join(__dirname, '../../frontend/dist');
+const staticDir = fs.existsSync(frontendPublic) ? frontendPublic
+                : fs.existsSync(frontendDist)   ? frontendDist
+                : null;
+if (staticDir) {
+  app.use(express.static(staticDir));
   app.get('*', (req, res) => {
-    res.sendFile(path.join(frontendDist, 'index.html'));
+    res.sendFile(path.join(staticDir, 'index.html'));
   });
 }
 
